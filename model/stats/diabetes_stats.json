@@ -1,0 +1,27 @@
+{
+  "disease": "Diabetes",
+  "best_model": "Logistic Regression",
+  "test_accuracy": 71.43,
+  "cv_auc": "0.8305 +/- 0.0222",
+  "cv_accuracy": "77.5% +/- 1.5%",
+  "comparison": {
+    "Logistic Regression": {
+      "accuracy": 0.7143,
+      "auc": 0.823
+    },
+    "Random Forest": {
+      "accuracy": 0.7143,
+      "auc": 0.8156
+    },
+    "Gradient Boosting": {
+      "accuracy": 0.7532,
+      "auc": 0.8191
+    },
+    "XGBoost": {
+      "accuracy": 0.7403,
+      "auc": 0.8135
+    }
+  },
+  "features_used": 8,
+  "train_samples": 614
+}

@@ -1,0 +1,27 @@
+{
+  "disease": "Liver Disease",
+  "best_model": "Logistic Regression",
+  "test_accuracy": 69.23,
+  "cv_auc": "0.7546 +/- 0.0453",
+  "cv_accuracy": "71.9% +/- 3.4%",
+  "comparison": {
+    "Logistic Regression": {
+      "accuracy": 0.6923,
+      "auc": 0.7381
+    },
+    "Random Forest": {
+      "accuracy": 0.6752,
+      "auc": 0.6428
+    },
+    "Gradient Boosting": {
+      "accuracy": 0.6496,
+      "auc": 0.6439
+    },
+    "XGBoost": {
+      "accuracy": 0.6325,
+      "auc": 0.6315
+    }
+  },
+  "features_used": 10,
+  "train_samples": 466
+}

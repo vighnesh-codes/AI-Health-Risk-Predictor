@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mini Clinic AI — Health Scanner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+    <!-- 3D Canvas Background -->
+    <canvas id="bgCanvas"></canvas>
+
+    <div class="grid-bg"></div>
+    <div class="scanline"></div>
+
+    <!-- Header -->
+    <header class="stagger-load">
+        <div class="logo">
+            <span class="logo-cross">✚</span>
+            <span class="logo-text">MINI CLINIC <em>AI</em></span>
+        </div>
+        <div class="status-bar">
+            <span class="dot" id="statusDot"></span>
+            <span id="statusText">CONNECTING...</span>
+        </div>
+    </header>
+
+    <!-- Main -->
+    <main>
+        <!-- LEFT PANEL — Input -->
+        <section class="panel panel-input glass-panel stagger-load" style="animation-delay: 0.1s;">
+            <div class="panel-glow-accent"></div>
+            <div class="panel-label">PATIENT INPUT</div>
+
+            <div class="field-group autocomplete-wrapper">
+                <label>ADD SYMPTOMS</label>
+                <div class="selected-symptoms" id="selectedSymptoms"></div>
+                <input type="text" id="symptomSearch" placeholder="Type to search symptoms..." autocomplete="off"/>
+                <div class="autocomplete-list hidden" id="autocompleteList"></div>
+            </div>
+            
+            <div class="field-group">
+                <label>ADDITIONAL NOTES (OPTIONAL)</label>
+                <textarea id="symptomText" rows="2"
+                    placeholder="e.g. I have felt dizzy lately..."></textarea>
+            </div>
+
+            <div class="divider"><span>VITALS</span></div>
+
+            <div class="vitals-grid">
+                <div class="vital-field"><label>AGE</label><input type="number" id="age" placeholder="—" /></div>
+                <div class="vital-field"><label>GLUCOSE</label><input type="number" id="glucose" placeholder="—" /></div>
+                <div class="vital-field"><label>BMI</label><input type="number" id="bmi" placeholder="—" step="0.1" /></div>
+                <div class="vital-field"><label>BLOOD PRESSURE</label><input type="number" id="bp" placeholder="—" /></div>
+                <div class="vital-field"><label>CHOLESTEROL</label><input type="number" id="cholesterol" placeholder="—" /></div>
+                <div class="vital-field"><label>HEMOGLOBIN</label><input type="number" id="hemoglobin" placeholder="—" step="0.1" /></div>
+                <div class="vital-field"><label>CREATININE</label><input type="number" id="creatinine" placeholder="—" step="0.01" /></div>
+                <div class="vital-field"><label>INSULIN</label><input type="number" id="insulin" placeholder="—" /></div>
+            </div>
+
+            <button id="scanBtn" onclick="runScan()" class="glass-btn">
+                <span class="btn-icon">◈</span>
+                <span class="btn-label">RUN FULL SCAN</span>
+            </button>
+            <p class="disclaimer">AI screening only. Always consult a qualified doctor.</p>
+        </section>
+
+        <!-- CENTER PANEL - Interactive Body -->
+        <section class="panel panel-body stagger-load" style="animation-delay: 0.15s;">
+            <div class="body-container">
+                <svg id="humanSilhouette" viewBox="0 0 200 500" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Base Silhouette outline -->
+                    <path class="body-outline" d="M100 10 C120 10, 125 30, 125 40 C125 55, 115 65, 115 70 C140 70, 170 80, 170 110 C170 120, 160 170, 160 170 C160 170, 150 250, 145 250 C140 250, 140 130, 140 130 C140 130, 135 230, 140 280 C145 330, 150 480, 150 480 C150 490, 130 490, 130 480 C130 480, 120 300, 110 280 C110 280, 100 290, 100 290 C100 290, 90 280, 90 280 C80 300, 70 480, 70 480 C70 490, 50 490, 50 480 C50 480, 55 330, 60 280 C65 230, 60 130, 60 130 C60 130, 60 250, 55 250 C50 250, 40 170, 40 170 C40 170, 30 120, 30 110 C30 80, 60 70, 85 70 C85 65, 75 55, 75 40 C75 30, 80 10, 100 10 Z" />
+                    <!-- Regions -->
+                    <circle id="region-brain" cx="100" cy="35" r="18" class="body-organ" />
+                    <path id="region-lungs" d="M80 90 C80 120, 75 140, 95 140 C95 140, 95 100, 100 100 C105 100, 105 140, 105 140 C125 140, 120 120, 120 90 Z" class="body-organ" />
+                    <circle id="region-heart" cx="110" cy="115" r="12" class="body-organ" />
+                    <path id="region-liver" d="M85 145 C100 140, 115 145, 115 155 C115 165, 95 170, 85 160 Z" class="body-organ" />
+                    <path id="region-pancreas" d="M95 160 C110 155, 120 160, 115 165 C105 170, 95 165, 95 160 Z" class="body-organ" />
+                    <circle id="region-kidneys-l" cx="85" cy="180" r="8" class="body-organ" />
+                    <circle id="region-kidneys-r" cx="115" cy="180" r="8" class="body-organ" />
+                    <g id="region-kidney">
+                        <use href="#region-kidneys-l" />
+                        <use href="#region-kidneys-r" />
+                    </g>
+                    <path id="region-stomach" d="M100 155 C115 150, 125 160, 120 175 C110 180, 95 170, 100 155 Z" class="body-organ" />
+                </svg>
+            </div>
+        </section>
+
+        <!-- RIGHT PANEL — Results -->
+        <section class="panel panel-results glass-panel stagger-load" id="resultsPanel" style="animation-delay: 0.2s;">
+            <div class="panel-glow-accent purple-glow"></div>
+            
+            <!-- Idle state -->
+            <div class="idle-state" id="idleState">
+                <div class="idle-icon">◈</div>
+                <p>Awaiting scan input</p>
+            </div>
+
+            <!-- Scanning state -->
+            <div class="scanning-state hidden" id="scanningState">
+                <div class="radar-container">
+                    <div class="radar-sweep"></div>
+                    <svg class="ecg-wave" viewBox="0 0 500 100" preserveAspectRatio="none">
+                        <polyline points="0,50 150,50 165,30 180,80 195,10 215,90 230,50 500,50" />
+                    </svg>
+                </div>
+                <div class="scan-label">ANALYZING PATIENT DATA...</div>
+                <div class="scan-steps" id="scanSteps"></div>
+            </div>
+
+            <!-- Results state -->
+            <div class="results-state hidden" id="resultsState">
+                <div class="results-header">
+                    <div class="panel-label">SCAN REPORT</div>
+                    <div class="health-score-container" id="healthScoreContainer">
+                        <div class="health-score-circle">
+                            <svg viewBox="0 0 36 36" class="circular-chart">
+                                <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                <path class="circle" id="healthScoreCircle" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                            </svg>
+                            <div class="score-text">
+                                <span id="healthScoreValue" class="counter">0</span>
+                                <div class="score-label">HEALTH</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="top-concern hidden" id="topConcern"></div>
+                <div class="symptoms-detected hidden" id="symptomsDetected"></div>
+
+                <div class="result-label">ALL CONDITIONS FLAGGED</div>
+                <div class="result-list" id="resultList"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Bottom Drawer for Charts -->
+    <div id="analyticsDrawer" class="drawer hidden">
+        <div class="drawer-handle" onclick="toggleDrawer()"></div>
+        <div class="drawer-content stagger-load">
+            <div class="charts-container">
+                <div class="chart-box">
+                    <div class="panel-label">RISK PROFILE (RADAR)</div>
+                    <canvas id="radarChart"></canvas>
+                </div>
+                <div class="chart-box">
+                    <div class="panel-label">ALL CONDITIONS (BAR)</div>
+                    <canvas id="barChart"></canvas>
+                </div>
+            </div>
+            <button class="glass-btn share-btn" onclick="shareReport()">
+                <span class="btn-icon">🖨️</span>
+                <span class="btn-label">PRINT & SHARE REPORT</span>
+            </button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+{
+  "disease": "Stroke",
+  "best_model": "Random Forest",
+  "test_accuracy": 95.11,
+  "cv_auc": "0.8357 +/- 0.0138",
+  "cv_accuracy": "95.1% +/- 0.0%",
+  "comparison": {
+    "Logistic Regression": {
+      "accuracy": 0.9511,
+      "auc": 0.8377
+    },
+    "Random Forest": {
+      "accuracy": 0.9511,
+      "auc": 0.8418
+    },
+    "Gradient Boosting": {
+      "accuracy": 0.9472,
+      "auc": 0.8092
+    },
+    "XGBoost": {
+      "accuracy": 0.9472,
+      "auc": 0.8191
+    }
+  },
+  "features_used": 10,
+  "train_samples": 4088
+}

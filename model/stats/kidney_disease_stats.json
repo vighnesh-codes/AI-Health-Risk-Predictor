@@ -1,0 +1,27 @@
+{
+  "disease": "Kidney Disease",
+  "best_model": "Gradient Boosting",
+  "test_accuracy": 95.0,
+  "cv_auc": "nan +/- nan",
+  "cv_accuracy": "97.8% +/- 1.7%",
+  "comparison": {
+    "Logistic Regression": {
+      "accuracy": 0.9875,
+      "auc": 0.5713
+    },
+    "Random Forest": {
+      "accuracy": 0.975,
+      "auc": 0.048
+    },
+    "Gradient Boosting": {
+      "accuracy": 0.95,
+      "auc": 0.8327
+    },
+    "XGBoost": {
+      "accuracy": 1.0,
+      "auc": 0.2793
+    }
+  },
+  "features_used": 24,
+  "train_samples": 320
+}

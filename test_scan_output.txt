@@ -1,0 +1,68 @@
+﻿--- RUNNING SCAN ---
+DEBUG /scan incoming vitals: {'age': 28.0, 'blood_pressure': 120.0, 'bmi': 33.0, 'glucose': 200.0}
+DEBUG _run_model [Diabetes]: starting with features [-1.1418515161634994, 2.475775351634989, -3.572597239872642, -1.2882122129452358, 0.001741101526180522, 0.12786122413171497, -1.4251224333235513, -0.445935164540591]
+DEBUG _run_model [Diabetes]: predicted probability 0.8651812511390221
+DEBUG _run_model [Kidney Disease]: starting with features [-1.3891546950282925, -5.683626254186843, 0.4214855995210988, -0.686243566496721, -0.380269421977175, -0.5605227807293851, -0.5772238840545576, -3.363662446363868, -4.164205969174891, -0.3334258440771606, -0.43972170615511175, -0.5331211868183383, 0.25761797730867536, -0.02741472736439944, -4.62295400665035, 1.4404274517613502, -2.2917072756574752, -2.6035781645691696, -2.774875707340061, -6.477417694640226, -6.385118879222829, -0.5107233334725304, -2.9937040854004584, -3.1735272044743956]
+DEBUG _run_model [Kidney Disease]: predicted probability 4.194059421476145e-06
+DEBUG _run_model [Liver Disease]: starting with features [-1.0352497694436202, 0.5674464422768088, -0.5317047372078318, -0.4226903713182646, -0.37315740924801605, -0.22313237007461398, -0.2421819100958051, 0.47653296075689516, 1.079653215165512, 0.16671758972178727]
+DEBUG _run_model [Liver Disease]: predicted probability 0.5665682389970723
+DEBUG _run_model [Stroke]: starting with features [1.188072550574471, -0.6734330912511554, -0.3286018635605597, -0.23894679956929837, 0.7238842108588146, -0.15383636105773127, 0.9840797442225979, -2.344295911035639, 0.5374811647682924, -1.2851137479676011]
+DEBUG _run_model [Stroke]: predicted probability 0.011903000247100866
+DEBUG full_health_scan final results: [{'disease': 'Diabetes', 'probability': 86.5, 'risk': {'level': 'Critical', 'emoji': '≡ƒö┤'}}, {'disease': 'Liver Disease', 'probability': 56.7, 'risk': {'level': 'High', 'emoji': '≡ƒƒá'}}, {'disease': '186', 'probability': 19.7, 'risk': {'level': 'Low', 'emoji': '≡ƒƒó'}}, {'disease': 'Stroke', 'probability': 1.2, 'risk': {'level': 'Low', 'emoji': '≡ƒƒó'}}, {'disease': 'Kidney Disease', 'probability': 0.0, 'risk': {'level': 'Low', 'emoji': '≡ƒƒó'}}]
+--- SCAN RESULT ---
+{
+  "success": true,
+  "data": {
+    "results": [
+      {
+        "disease": "Diabetes",
+        "probability": 86.5,
+        "risk": {
+          "level": "Critical",
+          "emoji": "≡ƒö┤"
+        }
+      },
+      {
+        "disease": "Liver Disease",
+        "probability": 56.7,
+        "risk": {
+          "level": "High",
+          "emoji": "≡ƒƒá"
+        }
+      },
+      {
+        "disease": "186",
+        "probability": 19.7,
+        "risk": {
+          "level": "Low",
+          "emoji": "≡ƒƒó"
+        }
+      },
+      {
+        "disease": "Stroke",
+        "probability": 1.2,
+        "risk": {
+          "level": "Low",
+          "emoji": "≡ƒƒó"
+        }
+      },
+      {
+        "disease": "Kidney Disease",
+        "probability": 0.0,
+        "risk": {
+          "level": "Low",
+          "emoji": "≡ƒƒó"
+        }
+      }
+    ],
+    "top_concern": {
+      "disease": "Diabetes",
+      "probability": 86.5,
+      "risk": {
+        "level": "Critical",
+        "emoji": "≡ƒö┤"
+      }
+    }
+  },
+  "disclaimer": "AI screening only. Always consult a qualified doctor."
+}

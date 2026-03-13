@@ -1,0 +1,26 @@
+[
+  {
+    "disease": "Diabetes",
+    "model_used": "Logistic Regression",
+    "cv_auc": 0.8305,
+    "accuracy": 0.7143
+  },
+  {
+    "disease": "Kidney Disease",
+    "model_used": "Gradient Boosting",
+    "cv_auc": NaN,
+    "accuracy": 0.95
+  },
+  {
+    "disease": "Liver Disease",
+    "model_used": "Logistic Regression",
+    "cv_auc": 0.7546,
+    "accuracy": 0.6923
+  },
+  {
+    "disease": "Stroke",
+    "model_used": "Random Forest",
+    "cv_auc": 0.8357,
+    "accuracy": 0.9511
+  }
+]

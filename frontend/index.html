@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mini Clinic AI — Health Scanner</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=DM+Mono:wght@300;400;500&display=swap" rel="stylesheet" />
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+<body>
+    <!-- 1.5s Splash Screen -->
+    <div id="splashScreen" class="splash-screen">
+        <div class="splash-content">
+            <span class="splash-logo">✚</span>
+            <span class="splash-text" id="splashText"></span>
+        </div>
+    </div>
+
+    <!-- Dual-Layer Custom Cursor -->
+    <div class="cursor-dot" id="cursorDot"></div>
+    <div class="cursor-ring" id="cursorRing"></div>
+
+    <!-- Scroll Progress Bar -->
+    <div class="progress-bar" id="progressBar"></div>
+
+    <!-- Animated Aurora & Vignette Background -->
+    <div class="aurora-bg">
+        <div class="aur-1"></div>
+        <div class="aur-2"></div>
+        <div class="aur-3"></div>
+        <div class="aur-4"></div>
+    </div>
+    <div class="vignette-overlay"></div>
+
+    <!-- Noise Texture Overlay (with feTurbulence filter) -->
+    <svg style="display:none;"><filter id="noiseFilter"><feTurbulence type="fractalNoise" baseFrequency="0.8" numOctaves="3" stitchTiles="stitch"/></filter></svg>
+    <div class="noise-overlay" style="filter: url(#noiseFilter);"></div>
+
+    <!-- 3D Canvas Background -->
+    <canvas id="bgCanvas"></canvas>
+
+    <div class="grid-bg"></div>
+    <div class="scanline"></div>
+
+    <!-- Header / Nav -->
+    <header id="mainNav">
+        <div class="logo">
+            <span class="logo-cross" id="logoCross">✚</span> MINI CLINIC AI
+        </div>
+        <nav class="nav-links">
+            <a href="#">Home</a>
+            <a href="#scanner">Scanner</a>
+            <a href="#">Diseases</a>
+            <a href="#">About</a>
+        </nav>
+        <div class="header-status">
+            <span class="status-dot"></span> LIVE
+        </div>
+    </header>
+
+    <!-- Morphing Gradient Hero Area -->
+    <section class="apple-hero" id="heroArea">
+        <div class="hero-mesh"></div>
+        <div class="blur-orb orb-1"></div>
+        <div class="blur-orb orb-2"></div>
+        <div class="blur-orb orb-3"></div>
+        
+        <div class="hero-content">
+            <h1 class="hero-headline" id="heroHeadline2">
+                <!-- Managed by JS for word-by-word / character spring -->
+            </h1>
+            <p class="hero-subtitle glitch-text stagger-load" id="heroSubtitle" style="animation-delay: 0.8s;" data-text="Analyzed by AI.">Analyzed by AI.</p>
+            
+            <div class="hero-stats stagger-load" style="animation-delay: 1s;" id="heroStatsObserver">
+                <div class="stat"><span class="stat-num count-up" data-val="400">0</span>+ <span class="stat-label">Diseases</span></div>
+                <div class="stat-divider">|</div>
+                <div class="stat"><span class="stat-num count-up" data-val="7">0</span> <span class="stat-label">AI Models</span></div>
+                <div class="stat-divider">|</div>
+                <div class="stat"><span class="stat-prefix">< </span><span class="stat-num count-up" data-val="2">0</span><span class="stat-suffix">s</span> <span class="stat-label">Analysis</span></div>
+            </div>
+
+            <!-- Infinite Marquee -->
+            <div class="marquee-container stagger-load" style="animation-delay: 1.1s;">
+                <div class="marquee-track">
+                    <span>DIABETES · HEART DISEASE · KIDNEY DISEASE · STROKE · LIVER DISEASE · 400+ CONDITIONS · AI POWERED · </span>
+                    <span>DIABETES · HEART DISEASE · KIDNEY DISEASE · STROKE · LIVER DISEASE · 400+ CONDITIONS · AI POWERED · </span>
+                </div>
+            </div>
+
+            <button class="liquid-btn stagger-load" onclick="scrollToScanner()" style="animation-delay: 1.2s;" data-text="Try the Scanner">
+                <span>Try the Scanner</span>
+            </button>
+            <div class="scroll-mouse stagger-load" style="animation-delay: 1.4s;" onclick="scrollToScanner()">
+                <div class="mouse-wheel"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Showcase -->
+    <section class="features-showcase scroll-reveal">
+        <div class="features-track">
+            <div class="feature-card 3d-tilt">
+                <div class="f-icon">🧠</div>
+                <div class="f-info">
+                    <h3>7 ML Models</h3>
+                    <p>Ensemble boosting and deep learning.</p>
+                </div>
+            </div>
+            <div class="feature-card 3d-tilt">
+                <div class="f-icon rotating-dna">🧬</div>
+                <div class="f-info">
+                    <h3>400+ Diseases</h3>
+                    <p>Comprehensive health screening.</p>
+                </div>
+            </div>
+            <div class="feature-card 3d-tilt">
+                <div class="f-icon">📊</div>
+                <div class="f-info">
+                    <h3>SHAP Explainability</h3>
+                    <p>Transparent AI decision tracing.</p>
+                </div>
+            </div>
+            <div class="feature-card 3d-tilt">
+                <div class="f-icon pulsing-ecg">〰️</div>
+                <div class="f-info">
+                    <h3>Real-time Analysis</h3>
+                    <p>Sub-second inference times.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Apple Watch Ring SVG Gradients Definition -->
+    <svg width="0" height="0" style="position: absolute;">
+        <defs>
+            <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#34c759" />
+                <stop offset="50%" stop-color="#32d74b" />
+                <stop offset="100%" stop-color="#30d158" id="ringGradientEnd" />
+            </linearGradient>
+            <linearGradient id="ringGradientYellow" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffd60a" />
+                <stop offset="100%" stop-color="#ff9f0a" />
+            </linearGradient>
+            <linearGradient id="ringGradientOrange" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ff9f0a" />
+                <stop offset="100%" stop-color="#ff375f" />
+            </linearGradient>
+            <linearGradient id="ringGradientRed" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ff453a" />
+                <stop offset="100%" stop-color="#ff3b30" />
+            </linearGradient>
+            <!-- Drop shadow for the inner glow of the SVG stroke -->
+            <filter id="ringGlow" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="2" result="blur" />
+                <feComposite in="SourceGraphic" in2="blur" operator="over" />
+            </filter>
+        </defs>
+    </svg>
+
+    <!-- Main -->
+    <main id="scanner">
+        <!-- LEFT PANEL — Input -->
+        <div class="section-title scroll-reveal">
+            <h2>AI Health Scanner <span class="gradient-line"></span></h2>
+        </div>
+        <section class="panel panel-input glass-panel scroll-reveal">
+            <div class="panel-glow-accent"></div>
+            <div class="panel-label">PATIENT INPUT</div>
+
+            <div class="field-group floating-label autocomplete-wrapper">
+                <input type="text" id="symptomSearch" placeholder=" " autocomplete="off"/>
+                <label for="symptomSearch">Add Symptoms</label>
+                <div class="selected-symptoms" id="selectedSymptoms"></div>
+                <div class="autocomplete-list hidden" id="autocompleteList"></div>
+            </div>
+            
+            <div class="field-group floating-label">
+                <textarea id="symptomText" rows="2" placeholder=" "></textarea>
+                <label for="symptomText">Additional Notes (Optional)</label>
+            </div>
+
+            <div class="divider"><span>VITALS</span></div>
+
+            <div class="vitals-grid">
+                <div class="vital-field floating-label"><input type="number" id="age" placeholder=" " /><label for="age">Age</label></div>
+                <div class="vital-field floating-label"><input type="number" id="glucose" placeholder=" " /><label for="glucose">Glucose</label></div>
+                <div class="vital-field floating-label"><input type="number" id="bmi" placeholder=" " step="0.1" /><label for="bmi">BMI</label></div>
+                <div class="vital-field floating-label"><input type="number" id="bp" placeholder=" " /><label for="bp">Blood Pressure</label></div>
+                <div class="vital-field floating-label"><input type="number" id="cholesterol" placeholder=" " /><label for="cholesterol">Cholesterol</label></div>
+                <div class="vital-field floating-label"><input type="number" id="hemoglobin" placeholder=" " step="0.1" /><label for="hemoglobin">Hemoglobin</label></div>
+                <div class="vital-field floating-label"><input type="number" id="creatinine" placeholder=" " step="0.01" /><label for="creatinine">Creatinine</label></div>
+                <div class="vital-field floating-label"><input type="number" id="insulin" placeholder=" " /><label for="insulin">Insulin</label></div>
+            </div>
+
+            <button id="scanBtn" onclick="runScan()" class="apple-scan-btn">
+                <span class="btn-shimmer"></span>
+                <span class="btn-particles" id="btnParticles"></span>
+                <span class="btn-label" id="btnLabelText">Run Full Scan</span>
+                <svg class="btn-check hidden" id="btnCheckIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>
+            </button>
+            <p class="disclaimer">AI screening only. Always consult a qualified doctor.</p>
+        </section>
+
+        <!-- CENTER PANEL - Interactive Body -->
+        <section class="panel panel-body scroll-reveal" style="transition-delay: 0.1s;">
+            <div class="body-container">
+                <svg id="humanSilhouette" viewBox="0 0 200 500" xmlns="http://www.w3.org/2000/svg">
+                    <!-- Base Silhouette outline -->
+                    <path class="body-outline" d="M100 10 C120 10, 125 30, 125 40 C125 55, 115 65, 115 70 C140 70, 170 80, 170 110 C170 120, 160 170, 160 170 C160 170, 150 250, 145 250 C140 250, 140 130, 140 130 C140 130, 135 230, 140 280 C145 330, 150 480, 150 480 C150 490, 130 490, 130 480 C130 480, 120 300, 110 280 C110 280, 100 290, 100 290 C100 290, 90 280, 90 280 C80 300, 70 480, 70 480 C70 490, 50 490, 50 480 C50 480, 55 330, 60 280 C65 230, 60 130, 60 130 C60 130, 60 250, 55 250 C50 250, 40 170, 40 170 C40 170, 30 120, 30 110 C30 80, 60 70, 85 70 C85 65, 75 55, 75 40 C75 30, 80 10, 100 10 Z" />
+                    <!-- Regions -->
+                    <circle id="region-brain" cx="100" cy="35" r="18" class="body-organ" />
+                    <path id="region-lungs" d="M80 90 C80 120, 75 140, 95 140 C95 140, 95 100, 100 100 C105 100, 105 140, 105 140 C125 140, 120 120, 120 90 Z" class="body-organ" />
+                    <circle id="region-heart" cx="110" cy="115" r="12" class="body-organ" />
+                    <path id="region-liver" d="M85 145 C100 140, 115 145, 115 155 C115 165, 95 170, 85 160 Z" class="body-organ" />
+                    <path id="region-pancreas" d="M95 160 C110 155, 120 160, 115 165 C105 170, 95 165, 95 160 Z" class="body-organ" />
+                    <circle id="region-kidneys-l" cx="85" cy="180" r="8" class="body-organ" />
+                    <circle id="region-kidneys-r" cx="115" cy="180" r="8" class="body-organ" />
+                    <g id="region-kidney">
+                        <use href="#region-kidneys-l" />
+                        <use href="#region-kidneys-r" />
+                    </g>
+                    <path id="region-stomach" d="M100 155 C115 150, 125 160, 120 175 C110 180, 95 170, 100 155 Z" class="body-organ" />
+                </svg>
+            </div>
+        </section>
+
+        <!-- RIGHT PANEL — Results -->
+        <section class="panel panel-results glass-panel scroll-reveal" id="resultsPanel" style="transition-delay: 0.2s;">
+            <div class="panel-glow-accent purple-glow"></div>
+            
+            <!-- Idle state -->
+            <div class="idle-state" id="idleState">
+                <div class="idle-icon">◈</div>
+                <p>Awaiting scan input</p>
+            </div>
+
+            <!-- Scanning state -->
+            <div class="scanning-state hidden" id="scanningState">
+                <div class="radar-container">
+                    <div class="radar-sweep"></div>
+                    <svg class="ecg-wave" viewBox="0 0 500 100" preserveAspectRatio="none">
+                        <polyline points="0,50 150,50 165,30 180,80 195,10 215,90 230,50 500,50" />
+                    </svg>
+                </div>
+                <div class="scan-label">ANALYZING PATIENT DATA...</div>
+                <div class="scan-steps" id="scanSteps"></div>
+            </div>
+
+            <!-- Results state -->
+            <div class="results-state hidden" id="resultsState">
+                <div class="results-header">
+                    <div class="panel-label">SCAN REPORT</div>
+                    <div class="health-score-container" id="healthScoreContainer">
+                        <div class="health-score-circle">
+                            <svg viewBox="0 0 36 36" class="circular-chart watch-ring">
+                                <defs>
+                                    <linearGradient id="ringGradient" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#30d158" /><stop offset="100%" stop-color="#28a745" /></linearGradient>
+                                    <linearGradient id="ringGradientYellow" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#ffd60a" /><stop offset="100%" stop-color="#ff9f0a" /></linearGradient>
+                                    <linearGradient id="ringGradientOrange" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#ff9f0a" /><stop offset="100%" stop-color="#ff3b30" /></linearGradient>
+                                    <linearGradient id="ringGradientRed" x1="0%" y1="0%" x2="100%" y2="0%"><stop offset="0%" stop-color="#ff3b5c" /><stop offset="100%" stop-color="#ff3b30" /></linearGradient>
+                                    <filter id="ringGlow"><feGaussianBlur stdDeviation="1.5" result="coloredBlur"/><feMerge><feMergeNode in="coloredBlur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+                                </defs>
+                                <path class="circle-bg" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                <path class="circle gauge-fill" id="healthScoreCircle" stroke="url(#ringGradient)" filter="url(#ringGlow)" stroke-dasharray="0, 100" d="M18 2.0845 a 15.9155 15.9155 0 0 1 0 31.831 a 15.9155 15.9155 0 0 1 0 -31.831" />
+                                
+                                <!-- 12 Tick Marks -->
+                                <g class="gauge-ticks" stroke="rgba(255,255,255,0.4)" stroke-width="0.5">
+                                    <line x1="18" y1="0.5" x2="18" y2="2" transform="rotate(0 18 18)" />
+                                    <line x1="18" y1="0.5" x2="18" y2="2" transform="rotate(30 18 18)" />
+                                    <line x1="18" y1="0.5" x2="18" y2="2" transform="rotate(60 18 18)" />
+                                    <line x1="18" y1="0.5" x2="18" y2="2" transform="rotate(90 18 18)" />
+                                    <line x1="18" y1="0.5" x2="18" y2="2" transform="rotate(120 18 18)" />
+                                    <line x1="18" y1="0.5" x2="18" y2="2" transform="rotate(150 18 18)" />
+                                    <line x1="18" y1="0.5" x2="18" y2="2" transform="rotate(180 18 18)" />
+                                    <line x1="18" y1="0.5" x2="18" y2="2" transform="rotate(210 18 18)" />
+                                    <line x1="18" y1="0.5" x2="18" y2="2" transform="rotate(240 18 18)" />
+                                    <line x1="18" y1="0.5" x2="18" y2="2" transform="rotate(270 18 18)" />
+                                    <line x1="18" y1="0.5" x2="18" y2="2" transform="rotate(300 18 18)" />
+                                    <line x1="18" y1="0.5" x2="18" y2="2" transform="rotate(330 18 18)" />
+                                </g>
+                            </svg>
+                            <div class="score-text">
+                                <span id="healthScoreValue" class="counter">0</span>
+                                <span class="score-label" id="healthScoreSubtitle">Calculating...</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="top-concern hidden" id="topConcern"></div>
+                <div class="symptoms-detected hidden" id="symptomsDetected"></div>
+
+                <div class="result-label">ALL CONDITIONS FLAGGED</div>
+                <div class="result-list" id="resultList"></div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Team Credits Section -->
+    <section class="team-credits-section scroll-reveal">
+        <div class="credits-label">BUILT AND DEVELOPED BY</div>
+        <div class="credits-brand">TEAM PIXEL PERFECT</div>
+        <button class="credits-btn apple-scan-btn" onclick="openTeamModal()">
+            <span class="btn-text">✦ MEET THE TEAM ✦</span>
+        </button>
+    </section>
+
+    <!-- Premium Footer -->
+    <footer class="apple-footer">
+        <div class="footer-gradient-bar"></div>
+        <div class="footer-content">
+            <div class="footer-left">
+                <h2 class="footer-brand">✚ MINI CLINIC AI <span class="version">v3.0</span></h2>
+                <p>Intelligent triage at the speed of thought.</p>
+            </div>
+            <div class="footer-center footer-links">
+                <a href="#">Privacy</a>
+                <a href="#">Terms</a>
+                <a href="#">Contact</a>
+            </div>
+            <div class="footer-right">
+                <p>Powered by XGBoost + FastAPI</p>
+            </div>
+        </div>
+        <p class="footer-disclaimer">Diagnostic predictions are generated by artificial intelligence. Not a substitute for professional medical advice, diagnosis, or treatment. &copy; 2026 Mini Clinic AI. All rights reserved.</p>
+    </footer>
+
+    <!-- Bottom Drawer for Charts -->
+    <div id="analyticsDrawer" class="drawer hidden">
+        <div class="drawer-handle" onclick="toggleDrawer()"></div>
+        <div class="drawer-content stagger-load">
+            <div class="charts-container">
+                <div class="chart-box">
+                    <div class="panel-label">RISK PROFILE (RADAR)</div>
+                    <canvas id="radarChart"></canvas>
+                </div>
+                <div class="chart-box">
+                    <div class="panel-label">ALL CONDITIONS (BAR)</div>
+                    <canvas id="barChart"></canvas>
+                </div>
+            </div>
+            <button class="glass-btn share-btn" onclick="shareReport()">
+                <span class="btn-icon">🖨️</span>
+                <span class="btn-label">PRINT & SHARE REPORT</span>
+            </button>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+    <script src="visual-effects.js"></script>
+    <script src="team-modal.js"></script>
+</body>
+</html>
